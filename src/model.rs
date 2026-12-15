@@ -8,7 +8,6 @@ use cgmath::{vec2, vec3};
 use gl;
 use image;
 use image::DynamicImage::*;
-use image::GenericImage;
 use tobj;
 
 use mesh::{ Mesh, Texture, Vertex };
@@ -122,9 +121,10 @@ unsafe fn TextureFromFile(path: &str, directory: &str) -> u32 {
         ImageLumaA8(_) => gl::RG,
         ImageRgb8(_) => gl::RGB,
         ImageRgba8(_) => gl::RGBA,
+        _ => panic!("unsupported image format (only 8-bit Luma/LumaA/Rgb/Rgba)"),
     };
 
-    let data = img.raw_pixels();
+    let data = img.as_bytes();
 
     gl::BindTexture(gl::TEXTURE_2D, textureID);
     gl::TexImage2D(gl::TEXTURE_2D, 0, format as i32, img.width() as i32, img.height() as i32,

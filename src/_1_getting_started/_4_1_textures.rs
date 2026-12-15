@@ -14,7 +14,6 @@ use std::path::Path;
 use shader::Shader;
 
 extern crate image;
-use image::GenericImage;
 
 // settings
 const SCR_WIDTH: u32 = 800;
@@ -107,7 +106,7 @@ pub fn main_1_4_1() {
         gl::TexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MAG_FILTER, gl::LINEAR as i32);
         // load image, create texture and generate mipmaps
         let img = image::open(&Path::new("resources/textures/container.jpg")).expect("Failed to load texture");
-        let data = img.raw_pixels();
+        let data = img.as_bytes();
         gl::TexImage2D(gl::TEXTURE_2D,
                        0,
                        gl::RGB as i32,

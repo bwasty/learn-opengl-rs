@@ -11,7 +11,6 @@ extern crate glfw;
 use self::glfw::{Key, Action};
 
 use image;
-use image::GenericImage;
 use image::DynamicImage::*;
 
 use camera::Camera;
@@ -89,9 +88,10 @@ pub unsafe fn loadTexture(path: &str) -> u32 {
         ImageLumaA8(_) => gl::RG,
         ImageRgb8(_) => gl::RGB,
         ImageRgba8(_) => gl::RGBA,
+        _ => panic!("unsupported image format (only 8-bit Luma/LumaA/Rgb/Rgba)"),
     };
 
-    let data = img.raw_pixels();
+    let data = img.as_bytes();
 
     gl::BindTexture(gl::TEXTURE_2D, textureID);
     gl::TexImage2D(gl::TEXTURE_2D, 0, format as i32, img.width() as i32, img.height() as i32,
