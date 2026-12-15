@@ -17,7 +17,6 @@ use cgmath::{Matrix4,  Deg, perspective, Point3};
 use cgmath::prelude::*;
 
 use image;
-use image::GenericImage;
 
 use common::{process_events, processInput, loadTexture};
 use shader::Shader;
@@ -43,7 +42,7 @@ pub fn main_4_6_1() {
 
     // glfw: initialize and configure
     // ------------------------------
-    let mut glfw = glfw::init(glfw::FAIL_ON_ERRORS).unwrap();
+    let mut glfw = glfw::init(glfw::fail_on_errors).unwrap();
     glfw.window_hint(glfw::WindowHint::ContextVersion(3, 3));
     glfw.window_hint(glfw::WindowHint::OpenGlProfile(glfw::OpenGlProfileHint::Core));
     #[cfg(target_os = "macos")]
@@ -64,7 +63,7 @@ pub fn main_4_6_1() {
 
     // gl: load all OpenGL function pointers
     // ---------------------------------------
-    gl::load_with(|symbol| window.get_proc_address(symbol) as *const _);
+    gl::load_with(|symbol| window.get_proc_address(symbol).map_or(std::ptr::null(), |f| f as *const _));
 
     let (shader, skyboxShader, cubeVBO, cubeVAO, skyboxVBO, skyboxVAO, cubeTexture, cubemapTexture) = unsafe {
         // configure global opengl state
@@ -315,7 +314,7 @@ unsafe fn loadCubemap(faces: &[&str]) -> u32 {
     for (i, face) in faces.iter().enumerate() {
         let img = image::open(&Path::new(face)).expect("Cubemap texture failed to load");
 
-        let data = img.raw_pixels();
+        let data = img.as_bytes();
         gl::TexImage2D(
             gl::TEXTURE_CUBE_MAP_POSITIVE_X + i as u32,
             0, gl::RGB as i32, img.width() as i32, img.height() as i32,

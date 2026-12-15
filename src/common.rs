@@ -4,14 +4,12 @@
 
 use std::os::raw::c_void;
 use std::path::Path;
-use std::sync::mpsc::Receiver;
 
 use gl;
 extern crate glfw;
 use self::glfw::{Key, Action};
 
 use image;
-use image::GenericImage;
 use image::DynamicImage::*;
 
 use camera::Camera;
@@ -19,7 +17,7 @@ use camera::Camera_Movement::*;
 
 /// Event processing function as introduced in 1.7.4 (Camera Class) and used in
 /// most later tutorials
-pub fn process_events(events: &Receiver<(f64, glfw::WindowEvent)>,
+pub fn process_events(events: &glfw::GlfwReceiver<(f64, glfw::WindowEvent)>,
                   firstMouse: &mut bool,
                   lastX: &mut f32,
                   lastY: &mut f32,
@@ -89,9 +87,10 @@ pub unsafe fn loadTexture(path: &str) -> u32 {
         ImageLumaA8(_) => gl::RG,
         ImageRgb8(_) => gl::RGB,
         ImageRgba8(_) => gl::RGBA,
+        _ => panic!("unsupported image format (only 8-bit Luma/LumaA/Rgb/Rgba)"),
     };
 
-    let data = img.raw_pixels();
+    let data = img.as_bytes();
 
     gl::BindTexture(gl::TEXTURE_2D, textureID);
     gl::TexImage2D(gl::TEXTURE_2D, 0, format as i32, img.width() as i32, img.height() as i32,

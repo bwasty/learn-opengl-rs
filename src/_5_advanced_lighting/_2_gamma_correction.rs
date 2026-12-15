@@ -14,7 +14,6 @@ use std::path::Path;
 use std::ffi::CStr;
 
 use image;
-use image::GenericImage;
 use image::DynamicImage::*;
 
 use common::process_events;
@@ -48,7 +47,7 @@ pub fn main_5_2() {
 
     // glfw: initialize and configure
     // ------------------------------
-    let mut glfw = glfw::init(glfw::FAIL_ON_ERRORS).unwrap();
+    let mut glfw = glfw::init(glfw::fail_on_errors).unwrap();
     glfw.window_hint(glfw::WindowHint::ContextVersion(3, 3));
     glfw.window_hint(glfw::WindowHint::OpenGlProfile(glfw::OpenGlProfileHint::Core));
     #[cfg(target_os = "macos")]
@@ -69,7 +68,7 @@ pub fn main_5_2() {
 
     // gl: load all OpenGL function pointers
     // ---------------------------------------
-    gl::load_with(|symbol| window.get_proc_address(symbol) as *const _);
+    gl::load_with(|symbol| window.get_proc_address(symbol).map_or(std::ptr::null(), |f| f as *const _));
 
     let (shader, planeVBO, planeVAO, floorTexture, floorTextureGammaCorrected) = unsafe {
         // configure global opengl state
@@ -245,9 +244,10 @@ pub unsafe fn loadTexture(path: &str, gammaCorrection: bool) -> u32 {
         ImageLumaA8(_) => (gl::RG, gl::RG),
         ImageRgb8(_) => (if gammaCorrection { gl::SRGB } else { gl::RGB }, gl::RGB),
         ImageRgba8(_) => (if gammaCorrection { gl::SRGB_ALPHA } else { gl::RGB }, gl::RGBA),
+        _ => panic!("unsupported image format (only 8-bit Luma/LumaA/Rgb/Rgba)"),
     };
 
-    let data = img.raw_pixels();
+    let data = img.as_bytes();
 
     gl::BindTexture(gl::TEXTURE_2D, textureID);
     gl::TexImage2D(gl::TEXTURE_2D, 0, internalFormat as i32, img.width() as i32, img.height() as i32,
