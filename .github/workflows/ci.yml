@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust stable
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake xorg-dev libgl1-mesa-dev libgl1-mesa-dri xvfb
+      - name: Build
+        run: cargo build --locked
+      - name: Compile tests
+        run: cargo test --no-run --locked
+      - name: Smoke test (software rendering)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          # The window stays open until closed, so surviving until the timeout (exit 124) is the pass condition.
+          code=0
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 15 target/debug/learn-opengl-rs 1_2_1 || code=$?
+          test "$code" -eq 124
