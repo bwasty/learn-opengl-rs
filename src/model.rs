@@ -41,9 +41,11 @@ impl Model {
 
         // retrieve the directory path of the filepath
         self.directory = path.parent().unwrap_or_else(|| Path::new("")).to_str().unwrap().into();
-        let obj = tobj::load_obj(path);
+        // same behaviour as tobj 0.1: triangulated faces and one index per vertex
+        let obj = tobj::load_obj(path, &tobj::GPU_LOAD_OPTIONS);
 
         let (models, materials) = obj.unwrap();
+        let materials = materials.unwrap();
         for model in models {
             let mesh = &model.mesh;
             let num_vertices = mesh.positions.len() / 3;
@@ -68,18 +70,18 @@ impl Model {
                 let material = &materials[material_id];
 
                 // 1. diffuse map
-                if !material.diffuse_texture.is_empty() {
-                    let texture = self.loadMaterialTexture(&material.diffuse_texture, "texture_diffuse");
+                if let Some(path) = &material.diffuse_texture {
+                    let texture = self.loadMaterialTexture(path, "texture_diffuse");
                     textures.push(texture);
                 }
                 // 2. specular map
-                if !material.specular_texture.is_empty() {
-                    let texture = self.loadMaterialTexture(&material.specular_texture, "texture_specular");
+                if let Some(path) = &material.specular_texture {
+                    let texture = self.loadMaterialTexture(path, "texture_specular");
                     textures.push(texture);
                 }
                 // 3. normal map
-                if !material.normal_texture.is_empty() {
-                    let texture = self.loadMaterialTexture(&material.normal_texture, "texture_normal");
+                if let Some(path) = &material.normal_texture {
+                    let texture = self.loadMaterialTexture(path, "texture_normal");
                     textures.push(texture);
                 }
                 // NOTE: no height maps
