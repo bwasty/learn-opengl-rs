@@ -6,7 +6,6 @@ use self::glfw::{Context, Key, Action};
 extern crate gl;
 use self::gl::types::*;
 
-use std::sync::mpsc::Receiver;
 use std::ptr;
 use std::mem;
 use std::os::raw::c_void;
@@ -103,7 +102,7 @@ extern "system" fn glDebugOutput(source: gl::types::GLenum,
 pub fn main_7_1() {
     // glfw: initialize and configure
     // ------------------------------
-    let mut glfw = glfw::init(glfw::FAIL_ON_ERRORS).unwrap();
+    let mut glfw = glfw::init(glfw::fail_on_errors).unwrap();
     glfw.window_hint(glfw::WindowHint::ContextVersion(3, 3));
     glfw.window_hint(glfw::WindowHint::OpenGlProfile(glfw::OpenGlProfileHint::Core));
     glfw.window_hint(glfw::WindowHint::OpenGlDebugContext(true)); // comment this line in a release build!
@@ -124,7 +123,7 @@ pub fn main_7_1() {
 
     // gl: load all OpenGL function pointers
     // ---------------------------------------
-    gl::load_with(|symbol| window.get_proc_address(symbol) as *const _);
+    gl::load_with(|symbol| window.get_proc_address(symbol).map_or(std::ptr::null(), |f| f as *const _));
 
     let (shader, cubeVAO, texture) = unsafe {
         // enable OpenGL debug context if context allows for debug context
@@ -281,7 +280,7 @@ pub fn main_7_1() {
 }
 
 // NOTE: not the same version as in common.rs!
-fn process_events(window: &mut glfw::Window, events: &Receiver<(f64, glfw::WindowEvent)>) {
+fn process_events(window: &mut glfw::Window, events: &glfw::GlfwReceiver<(f64, glfw::WindowEvent)>) {
     for (_, event) in glfw::flush_messages(events) {
         match event {
             glfw::WindowEvent::FramebufferSize(width, height) => {

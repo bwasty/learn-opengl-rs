@@ -6,7 +6,7 @@ version = "0.6.1"
 [dependencies]
 cgmath = "0.18.0"
 gl = "0.14.0"
-glfw = "0.25.0"
+glfw = "0.63.0"
 image = "0.25.10"
 # only needed from chapter 3 on
 tobj = "4.0.5"
